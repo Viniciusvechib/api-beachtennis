@@ -1,0 +1,43 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model aluno {
+  id       Int    @id @default(autoincrement())
+  nome     String @db.VarChar(255)
+  nivel    Int
+  turma_id Int
+  turma    turma  @relation(fields: [turma_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "aluno_fk3")
+}
+
+model professor {
+  id       Int     @id @default(autoincrement())
+  nome     String  @db.VarChar(50)
+  salario  Float
+  telefone String
+  turma    turma[]
+}
+
+model quadra {
+  id      Int     @id @default(autoincrement())
+  numero  Int
+  tamanho String
+  turma   turma[]
+}
+
+model turma {
+  id           Int       @id @default(autoincrement())
+  nome         String    @db.VarChar(255)
+  nivel        Int
+  quadra_id    Int
+  professor_id Int
+  aluno        aluno[]
+  quadra       quadra    @relation(fields: [quadra_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "turma_fk3")
+  professor    professor @relation(fields: [professor_id], references: [id], onDelete: NoAction, onUpdate: NoAction, map: "turma_fk4")
+  }
